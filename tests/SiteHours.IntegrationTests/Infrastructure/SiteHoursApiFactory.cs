@@ -10,8 +10,7 @@ namespace SiteHours.IntegrationTests.Infrastructure;
 /// </summary>
 public sealed class SiteHoursApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    private readonly MsSqlContainer _sql = new MsSqlBuilder()
-        .WithImage("mcr.microsoft.com/mssql/server:2022-latest")
+    private readonly MsSqlContainer _sql = new MsSqlBuilder("mcr.microsoft.com/mssql/server:2022-latest")
         .Build();
 
     public Task InitializeAsync() => _sql.StartAsync();
