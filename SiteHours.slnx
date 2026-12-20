@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SiteHours.Api/SiteHours.Api.csproj" />
+    <Project Path="src/SiteHours.Domain/SiteHours.Domain.csproj" />
+    <Project Path="src/SiteHours.Infrastructure/SiteHours.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SiteHours.IntegrationTests/SiteHours.IntegrationTests.csproj" />
+    <Project Path="tests/SiteHours.UnitTests/SiteHours.UnitTests.csproj" />
+  </Folder>
+</Solution>

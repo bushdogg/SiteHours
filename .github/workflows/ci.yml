@@ -1,0 +1,21 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  api:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet restore
+      - run: dotnet build --configuration Release --no-restore
+      # Integration tests start SQL Server with Testcontainers; Docker is available on GitHub-hosted Ubuntu runners.
+      - run: dotnet test --configuration Release --no-build --verbosity normal
+
+  # web: Angular build, lint and test job is added in session 3.
