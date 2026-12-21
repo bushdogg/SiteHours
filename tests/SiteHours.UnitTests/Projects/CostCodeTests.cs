@@ -38,4 +38,15 @@ public class CostCodeTests
 
         Assert.False(costCode.AcceptsTimesheetEntries);
     }
+
+    [Fact]
+    public void Activated_cost_code_does_not_accept_timesheet_entries()
+    {
+        var costCode = new CostCode(1, "DEMO-STRUCT", "Structural demolition");
+
+        costCode.Activate();
+
+        Assert.True(costCode.AcceptsTimesheetEntries);
+    }
+
 }
