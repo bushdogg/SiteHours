@@ -16,9 +16,9 @@ public sealed class Project
 
     public Project(string code, string name, string client, DateOnly startDate, DateOnly? endDate = null)
     {
-        Code = Require(code, nameof(code), maxLength: 20);
-        Name = Require(name, nameof(name), maxLength: 200);
-        Client = Require(client, nameof(client), maxLength: 200);
+        Code = Guard.Required(code, nameof(code), maxLength: 20);
+        Name = Guard.Required(name, nameof(name), maxLength: 200);
+        Client = Guard.Required(client, nameof(client), maxLength: 200);
         SetDates(startDate, endDate);
         Status = ProjectStatus.Planned;
     }
@@ -59,12 +59,4 @@ public sealed class Project
         EndDate = endDate;
     }
 
-    private static string Require(string value, string paramName, int maxLength)
-    {
-        ArgumentException.ThrowIfNullOrWhiteSpace(value, paramName);
-        var trimmed = value.Trim();
-        if (trimmed.Length > maxLength)
-            throw new ArgumentException($"{paramName} can't be longer than {maxLength} characters.", paramName);
-        return trimmed;
-    }
 }
