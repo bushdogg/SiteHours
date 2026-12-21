@@ -1,14 +1,20 @@
 using Microsoft.EntityFrameworkCore;
+using SiteHours.Domain.Projects;
+using SiteHours.Domain.Timesheets;
+using SiteHours.Domain.Workers;
 
 namespace SiteHours.Infrastructure.Persistence;
 
 public sealed class SiteHoursDbContext(DbContextOptions<SiteHoursDbContext> options) : DbContext(options)
 {
-    // DbSets are added in session 1 alongside the domain model (see docs/domain.md).
+    public DbSet<Project> Projects => Set<Project>();
+    public DbSet<CostCode> CostCodes => Set<CostCode>();
+    public DbSet<Worker> Workers => Set<Worker>();
+    public DbSet<Timesheet> Timesheets => Set<Timesheet>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        // Entity mappings live in IEntityTypeConfiguration<T> classes in this assembly, not in the domain.
+        // Picks up every IEntityTypeConfiguration<T> class in this assembly.
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(SiteHoursDbContext).Assembly);
     }
 }

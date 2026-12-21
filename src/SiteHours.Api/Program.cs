@@ -1,4 +1,6 @@
 using SiteHours.Infrastructure;
+using Microsoft.EntityFrameworkCore;
+using SiteHours.Infrastructure.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,6 +21,12 @@ app.UseStatusCodePages();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    // Bring the local database up to date and fill it with sample data.
+    await using var scope = app.Services.CreateAsyncScope();
+    var db = scope.ServiceProvider.GetRequiredService<SiteHoursDbContext>();
+    await db.Database.MigrateAsync();
+    await DevelopmentSeeder.SeedAsync(db);
 }
 
 app.MapHealthChecks("/health");
