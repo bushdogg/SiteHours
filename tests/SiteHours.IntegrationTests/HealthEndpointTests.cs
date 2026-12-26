@@ -3,7 +3,8 @@ using SiteHours.IntegrationTests.Infrastructure;
 
 namespace SiteHours.IntegrationTests;
 
-public sealed class HealthEndpointTests(SiteHoursApiFactory factory) : IClassFixture<SiteHoursApiFactory>
+[Collection(ApiCollection.Name)]
+public sealed class HealthEndpointTests(SiteHoursApiFactory factory)
 {
     [Fact]
     public async Task Health_endpoint_returns_ok()
