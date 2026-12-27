@@ -1,0 +1,10 @@
+.status {
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.85em;
+}
+.status.active { background: #caecc8; }
+.status.planned { background: #e0e0e0; }
+.status.onhold { background: #f9dca4; }
+.status.closed { background: #f9bebe; }
+.error { color: #b00020; }
