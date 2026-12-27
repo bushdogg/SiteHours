@@ -2,32 +2,50 @@
 
 Weekly timesheets for field crews, supervisor approval, and labour cost by project and cost code.
 
-SiteHours models how a projects business captures labour: workers book hours against project cost codes, supervisors approve or reject each week, and approved hours roll up into cost reports at the rate in force when they were approved.
+SiteHours models how a projects business captures labour: workers book hours against project cost codes, supervisors approve or reject each week, and approved hours roll up into cost at the rate in force when they were approved.
+
+## What's built
+
+- **Domain model** with 11 business rules ([docs/domain.md](docs/domain.md)), including a Draft → Submitted → Approved/Rejected workflow, a 24-hour daily limit, supervisor-only approval, and pay rates snapshotted at approval so historical cost never changes.
+- **REST API** (ASP.NET Core minimal APIs) with consistent RFC 9457 problem-details errors: 400 for invalid input, 404 for missing records, 409 for actions the current state doesn't allow or duplicate keys.
+- **SQL Server schema** via EF Core migrations, with unique indexes enforcing rules such as one timesheet per worker per week.
+- **62 automated tests**: unit tests for every domain rule, and integration tests that run the real API against SQL Server in a container (Testcontainers).
+- **CI** on every pull request (GitHub Actions).
+
+## API
+
+| Method | Route | Purpose |
+|---|---|---|
+| GET | `/projects` · `/projects/{id}` | List or get projects |
+| POST | `/projects` | Create a project |
+| POST | `/projects/{id}/activate` · `/close` | Change project status |
+| GET / POST | `/projects/{projectId}/cost-codes` | List or add a project's cost codes |
+| POST | `/cost-codes/{id}/activate` · `/deactivate` | Change cost code status |
+| GET | `/workers` · `/workers/{id}` | List or get workers |
+| POST | `/workers` | Create a worker (validates role and supervisor) |
+| PUT | `/workers/{id}/rate` | Change a worker's hourly rate |
+| GET | `/health` | Health check |
+
+The OpenAPI document is served at `/openapi/v1.json` in development.
 
 ## Stack
 
-- **API:** C#, .NET 10, ASP.NET Core minimal APIs, OpenAPI
-- **Data:** SQL Server 2022, Entity Framework Core 10 (code-first migrations)
-- **Front end:** Angular (`web/`)
-- **Tests:** xUnit; integration tests against real SQL Server via Testcontainers
-- **Delivery:** GitHub Actions CI, Docker Compose
+C# · .NET 10 · ASP.NET Core · Entity Framework Core 10 · SQL Server 2022 · xUnit · Testcontainers · Docker · GitHub Actions. Angular front end in progress (`web/`).
 
 ## Getting started
 
-Prerequisites: .NET 10 SDK, Docker, and Node.js LTS (for the front end).
+Prerequisites: .NET 10 SDK and Docker.
 
 ```bash
 cp .env.example .env                     # then set a strong MSSQL_SA_PASSWORD
-docker compose up -d                     # starts SQL Server on localhost:1433
+docker compose up -d                     # SQL Server on localhost:1433
 
-# Point the API at the database (stored outside the repo with user-secrets)
 dotnet user-secrets set "ConnectionStrings:SiteHours" \
   "Server=localhost,1433;Database=SiteHours;User Id=sa;Password=<your password>;TrustServerCertificate=True" \
   --project src/SiteHours.Api
 
-dotnet build
 dotnet test                              # integration tests need Docker running
-dotnet run --project src/SiteHours.Api   # OpenAPI document at /openapi/v1.json, health at /health
+dotnet run --project src/SiteHours.Api   # migrates and seeds sample data in development
 ```
 
 ## Project structure
@@ -40,7 +58,6 @@ src/
 tests/
   SiteHours.UnitTests         Domain rule tests
   SiteHours.IntegrationTests  API tests against SQL Server in a container
-web/                        Angular front end
 docs/
   domain.md                 Domain model and business rules (R1–R11)
   adr/                      Architecture decision records
@@ -48,14 +65,12 @@ docs/
 
 ## Roadmap
 
-- [x] Solution skeleton, CI, architecture decisions
-- [ ] Domain model, EF Core mappings, migrations, seed data; projects, cost codes and workers endpoints
-- [ ] Timesheet entry and approval workflow; labour cost summary endpoint
-- [ ] Angular: projects, weekly timesheet grid, approvals, cost report with chart
-- [ ] Polish, screenshots, deployment
-
-Possible extensions: overdue-timesheet reminders as a background service, role-based authentication, and a natural-language "ask about project costs" endpoint.
+- [x] Domain model, rules and unit tests
+- [x] EF Core schema, migrations and seed data
+- [x] Projects, cost codes and workers API with integration tests
+- [ ] Timesheet entry and approval endpoints; labour cost summary
+- [ ] Angular front end: projects, weekly timesheet grid, approvals, cost report
 
 ## How this was built
 
-Built by directing AI coding agents. I set the architecture, domain rules and conventions (`CLAUDE.md`, `docs/domain.md`, `docs/adr/`), reviewed every change, and held the quality bar with tests and CI. Notable decisions are recorded in the ADRs.
+Built with an AI coding assistant: design decisions recorded as [ADRs](docs/adr/), conventions in [CLAUDE.md](CLAUDE.md), every change reviewed, tested and merged through a pull request with CI.
