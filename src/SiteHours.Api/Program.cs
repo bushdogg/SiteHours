@@ -1,3 +1,7 @@
+using SiteHours.Api.Features.CostCodes;
+using SiteHours.Api.Features.Workers;
+using SiteHours.Api.ErrorHandling;
+using SiteHours.Api.Features.Projects;
 using SiteHours.Infrastructure;
 using Microsoft.EntityFrameworkCore;
 using SiteHours.Infrastructure.Persistence;
@@ -10,6 +14,7 @@ var connectionString = builder.Configuration.GetConnectionString("SiteHours")
 
 builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ProblemExceptionHandler>();
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
 
@@ -32,7 +37,9 @@ if (app.Environment.IsDevelopment())
 app.MapHealthChecks("/health");
 
 // Feature endpoints are mapped here as route groups, e.g. app.MapProjectEndpoints(); (session 1)
-
+app.MapProjectEndpoints();
+app.MapCostCodeEndpoints();
+app.MapWorkerEndpoints();
 app.Run();
 
 // Exposes Program to WebApplicationFactory in the integration tests.
