@@ -1,5 +1,7 @@
 using SiteHours.Api.Features.CostCodes;
 using SiteHours.Api.Features.Workers;
+using SiteHours.Api.Features.Reports;
+using SiteHours.Api.Features.Timesheets;
 using SiteHours.Api.ErrorHandling;
 using SiteHours.Api.Features.Projects;
 using SiteHours.Infrastructure;
@@ -15,6 +17,7 @@ var connectionString = builder.Configuration.GetConnectionString("SiteHours")
 builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ProblemExceptionHandler>();
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddOpenApi();
 builder.Services.AddHealthChecks();
 
@@ -40,6 +43,8 @@ app.MapHealthChecks("/health");
 app.MapProjectEndpoints();
 app.MapCostCodeEndpoints();
 app.MapWorkerEndpoints();
+app.MapTimesheetEndpoints();
+app.MapReportEndpoints();
 app.Run();
 
 // Exposes Program to WebApplicationFactory in the integration tests.
