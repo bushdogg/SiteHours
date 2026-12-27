@@ -1,3 +1,4 @@
+using SiteHours.Api.Features.CostCodes;
 using SiteHours.Api.ErrorHandling;
 using SiteHours.Api.Features.Projects;
 using SiteHours.Infrastructure;
@@ -11,7 +12,6 @@ var connectionString = builder.Configuration.GetConnectionString("SiteHours")
         "Connection string 'SiteHours' is not configured. Set ConnectionStrings__SiteHours (see README).");
 
 builder.Services.AddInfrastructure(connectionString);
-builder.Services.AddProblemDetails();
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ProblemExceptionHandler>();
 builder.Services.AddOpenApi();
@@ -37,6 +37,7 @@ app.MapHealthChecks("/health");
 
 // Feature endpoints are mapped here as route groups, e.g. app.MapProjectEndpoints(); (session 1)
 app.MapProjectEndpoints();
+app.MapCostCodeEndpoints();
 app.Run();
 
 // Exposes Program to WebApplicationFactory in the integration tests.
