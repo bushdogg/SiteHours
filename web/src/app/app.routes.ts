@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { WorkerAdmin } from './admin/worker-admin';
 import { Approvals } from './approvals/approvals';
 import { Projects } from './projects/projects';
 import { Report } from './report/report';
@@ -10,4 +11,5 @@ export const routes: Routes = [
   { path: 'approvals', component: Approvals, title: 'Approvals · SiteHours' },
   { path: 'report', component: Report, title: 'Labour cost · SiteHours' },
   { path: 'projects', component: Projects, title: 'Projects · SiteHours' },
+  { path: 'admin/workers', component: WorkerAdmin, title: 'Workers and rates · SiteHours' },
 ];

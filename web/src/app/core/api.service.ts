@@ -60,6 +60,14 @@ export interface AddLineRequest {
   notes: string | null;
 }
 
+export interface CreateWorkerRequest {
+  employeeNumber: string;
+  fullName: string;
+  role: string;
+  hourlyRate: number;
+  supervisorId: number | null;
+}
+
 /** Pulls the readable message out of the API's problem-details error responses. */
 export function problemMessage(err: unknown, fallback: string): string {
   const e = err as { error?: { detail?: string; title?: string } };
@@ -80,6 +88,14 @@ export class ApiService {
 
   getWorkers(): Observable<Worker[]> {
     return this.http.get<Worker[]>('/api/workers');
+  }
+
+  createWorker(worker: CreateWorkerRequest): Observable<Worker> {
+    return this.http.post<Worker>('/api/workers', worker);
+  }
+
+  changeRate(workerId: number, hourlyRate: number): Observable<Worker> {
+    return this.http.put<Worker>(`/api/workers/${workerId}/rate`, { hourlyRate });
   }
 
   getTimesheets(filter: { workerId?: number; status?: string } = {}): Observable<Timesheet[]> {
