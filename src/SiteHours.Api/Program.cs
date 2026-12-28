@@ -29,8 +29,12 @@ app.UseStatusCodePages();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+}
 
-    // Bring the local database up to date and fill it with sample data.
+// Locally (Development) and on the demo server (Database:MigrateOnStartup=true), bring the database
+// up to date and load the sample data. The seeder skips if data already exists.
+if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+{
     await using var scope = app.Services.CreateAsyncScope();
     var db = scope.ServiceProvider.GetRequiredService<SiteHoursDbContext>();
     await db.Database.MigrateAsync();
