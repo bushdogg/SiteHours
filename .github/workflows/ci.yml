@@ -18,4 +18,18 @@ jobs:
       # Integration tests start SQL Server with Testcontainers; Docker is available on GitHub-hosted Ubuntu runners.
       - run: dotnet test --configuration Release --no-build --verbosity normal
 
-  # web: Angular build, lint and test job is added in session 3.
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npx ng build
+      - run: npx ng test --watch=false
