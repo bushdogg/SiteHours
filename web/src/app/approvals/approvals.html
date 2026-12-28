@@ -1,0 +1,59 @@
+<h1>Approvals</h1>
+
+<div class="toolbar">
+  <label>
+    Supervisor
+    <select [ngModel]="supervisorId()" (ngModelChange)="supervisorId.set($event)">
+      <option [ngValue]="null" disabled>Choose a supervisor</option>
+      @for (supervisor of supervisors(); track supervisor.id) {
+        <option [ngValue]="supervisor.id">{{ supervisor.fullName }}</option>
+      }
+    </select>
+  </label>
+
+  <label class="checkbox">
+    <input type="checkbox" [ngModel]="showAll()" (ngModelChange)="showAll.set($event)" />
+    Show every submitted timesheet (to try approving someone else's team)
+  </label>
+</div>
+
+@if (message()) {
+  <p class="message">{{ message() }}</p>
+}
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (supervisorId() === null) {
+  <p>Choose a supervisor to see timesheets waiting for approval.</p>
+} @else {
+  @for (ts of visible(); track ts.id) {
+    <section class="card">
+      <header>
+        <strong>{{ worker(ts.workerId)?.fullName ?? 'Worker ' + ts.workerId }}</strong>
+        <span>Week of {{ ts.weekStarting | date: 'd MMM yyyy' }}</span>
+        <span>{{ ts.totalHours }} hours</span>
+        @if (ts.submittedAt) {
+          <span class="muted">Submitted {{ ts.submittedAt | date: 'd MMM, h:mm a' }}</span>
+        }
+      </header>
+
+      <div class="days">
+        @for (d of dailyHours(ts); track d.day) {
+          <div class="day">
+            <span class="muted">{{ d.day | date: 'EEE' }}</span>
+            <span>{{ d.hours || '–' }}</span>
+          </div>
+        }
+      </div>
+
+      <div class="actions">
+        <button type="button" class="approve" (click)="approve(ts)">Approve</button>
+        <input placeholder="Reason for rejecting" [(ngModel)]="reasons[ts.id]" />
+        <button type="button" class="reject" (click)="reject(ts)">Reject</button>
+      </div>
+    </section>
+  } @empty {
+    <p>Nothing waiting for approval.</p>
+  }
+}
