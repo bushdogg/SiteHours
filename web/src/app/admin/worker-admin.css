@@ -1,0 +1,39 @@
+.num {
+  text-align: right;
+}
+.rate {
+  width: 90px;
+  padding: 4px;
+}
+.add-worker {
+  display: flex;
+  gap: 16px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.add-worker label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9em;
+  gap: 4px;
+}
+.add-worker input,
+.add-worker select {
+  padding: 4px;
+}
+.primary {
+  background: #1f3a5f;
+  color: white;
+  border: none;
+  padding: 6px 14px;
+  border-radius: 4px;
+}
+.primary:disabled {
+  background: #bbb;
+}
+.message {
+  color: #2e7d32;
+}
+.error {
+  color: #b00020;
+}

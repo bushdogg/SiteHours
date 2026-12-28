@@ -1,0 +1,60 @@
+.toolbar {
+  display: flex;
+  gap: 32px;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.toolbar select {
+  margin-left: 8px;
+  padding: 4px;
+}
+.week {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.grid th,
+.grid td {
+  min-width: 64px;
+}
+.num {
+  text-align: right;
+}
+tfoot th {
+  border-top: 2px solid #999;
+}
+.add-line {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.add-line input[type='number'] {
+  width: 80px;
+}
+.primary {
+  background: #1f3a5f;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 4px;
+}
+.primary:disabled {
+  background: #999;
+}
+.link {
+  background: none;
+  border: none;
+  color: #b00020;
+  padding: 0;
+}
+.status {
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-size: 0.85em;
+}
+.status.draft { background: #e0e0e0; }
+.status.submitted { background: #cce3fd; }
+.status.approved { background: #caecc8; }
+.status.rejected { background: #f9bebe; }
+.rejected { color: #b00020; }
+.error { color: #b00020; }

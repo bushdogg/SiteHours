@@ -1,0 +1,75 @@
+<h1>Workers and rates</h1>
+
+@if (message()) {
+  <p class="message">{{ message() }}</p>
+}
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+<table>
+  <thead>
+    <tr>
+      <th>Employee no.</th>
+      <th>Name</th>
+      <th>Role</th>
+      <th>Supervisor</th>
+      <th class="num">Current rate</th>
+      <th>New rate ($/hour)</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (worker of workers(); track worker.id) {
+      <tr>
+        <td>{{ worker.employeeNumber }}</td>
+        <td>{{ worker.fullName }}</td>
+        <td>{{ worker.role }}</td>
+        <td>{{ supervisorName(worker.supervisorId) }}</td>
+        <td class="num">{{ worker.hourlyRate | currency: 'AUD' : 'symbol-narrow' }}</td>
+        <td>
+          <input type="number" min="0.01" step="0.50" class="rate" [(ngModel)]="rateEdits[worker.id]" />
+        </td>
+        <td>
+          <button type="button" class="primary" [disabled]="!rateChanged(worker)" (click)="saveRate(worker)">
+            Save
+          </button>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
+
+<h2>Add a worker</h2>
+<form class="add-worker" (ngSubmit)="addWorker()">
+  <label>
+    Employee no.
+    <input name="employeeNumber" [(ngModel)]="newEmployeeNumber" />
+  </label>
+  <label>
+    Full name
+    <input name="fullName" [(ngModel)]="newFullName" />
+  </label>
+  <label>
+    Role
+    <select name="role" [(ngModel)]="newRole">
+      @for (role of roles; track role) {
+        <option [ngValue]="role">{{ role }}</option>
+      }
+    </select>
+  </label>
+  <label>
+    Rate ($/hour)
+    <input name="rate" type="number" min="0.01" step="0.50" [(ngModel)]="newRate" />
+  </label>
+  <label>
+    Supervisor
+    <select name="supervisor" [(ngModel)]="newSupervisorId">
+      <option [ngValue]="null">None</option>
+      @for (supervisor of supervisors(); track supervisor.id) {
+        <option [ngValue]="supervisor.id">{{ supervisor.fullName }}</option>
+      }
+    </select>
+  </label>
+  <button type="submit" class="primary">Add worker</button>
+</form>
