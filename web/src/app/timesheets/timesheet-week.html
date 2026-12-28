@@ -1,0 +1,135 @@
+<h1>Weekly timesheet</h1>
+
+<div class="toolbar">
+  <label>
+    Worker
+    <select [ngModel]="workerId()" (ngModelChange)="selectWorker($event)">
+      <option [ngValue]="null" disabled>Choose a worker</option>
+      @for (worker of workers(); track worker.id) {
+        <option [ngValue]="worker.id">{{ worker.fullName }} ({{ worker.employeeNumber }})</option>
+      }
+    </select>
+  </label>
+
+  <div class="week">
+    <button type="button" (click)="changeWeek(-7)">‹ Previous</button>
+    <span>Week of {{ week() | date: 'd MMM yyyy' }}</span>
+    <button type="button" (click)="changeWeek(7)">Next ›</button>
+  </div>
+</div>
+
+@if (error()) {
+  <p class="error">{{ error() }}</p>
+}
+
+@if (workerId() !== null) {
+  @if (timesheet(); as ts) {
+    <p>
+      Status: <span [class]="'status ' + ts.status.toLowerCase()">{{ ts.status }}</span>
+      · {{ ts.totalHours }} hours
+    </p>
+
+    @if (ts.rejectionReason) {
+      <p class="rejected">Rejected: {{ ts.rejectionReason }}</p>
+    }
+
+    <table class="grid">
+      <thead>
+        <tr>
+          <th>Cost code</th>
+          @for (day of days(); track day) {
+            <th>{{ day | date: 'EEE d' }}</th>
+          }
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.costCodeId) {
+          <tr>
+            <td>{{ row.label }}</td>
+            @for (hours of row.hours; track $index) {
+              <td class="num">{{ hours || '' }}</td>
+            }
+            <td class="num"><strong>{{ row.total }}</strong></td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="9">No hours yet.</td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <th>Total</th>
+          @for (total of dayTotals(); track $index) {
+            <th class="num">{{ total || '' }}</th>
+          }
+          <th class="num">{{ ts.totalHours }}</th>
+        </tr>
+      </tfoot>
+    </table>
+
+    @if (canEdit()) {
+      <h2>Add hours</h2>
+      <form class="add-line" (ngSubmit)="addLine()">
+        <select name="costCode" [(ngModel)]="newCostCodeId">
+          <option [ngValue]="null" disabled>Cost code</option>
+          @for (option of costCodes(); track option.id) {
+            <option [ngValue]="option.id">{{ option.label }}</option>
+          }
+        </select>
+        <select name="day" [(ngModel)]="newDay">
+          @for (day of days(); track day) {
+            <option [ngValue]="day">{{ day | date: 'EEE d MMM' }}</option>
+          }
+        </select>
+        <input name="hours" type="number" min="0.25" max="24" step="0.25" [(ngModel)]="newHours" />
+        <input name="notes" placeholder="Notes (optional)" [(ngModel)]="newNotes" />
+        <button type="submit" [disabled]="newCostCodeId === null">Add hours</button>
+      </form>
+    }
+
+    @if (ts.lines.length > 0) {
+      <h2>Lines</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Day</th>
+            <th>Cost code</th>
+            <th class="num">Hours</th>
+            <th>Notes</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of ts.lines; track line.id) {
+            <tr>
+              <td>{{ line.workDate | date: 'EEE d MMM' }}</td>
+              <td>{{ costCodeLabel(line.costCodeId) }}</td>
+              <td class="num">{{ line.hours }}</td>
+              <td>{{ line.notes }}</td>
+              <td>
+                @if (canEdit()) {
+                  <button type="button" class="link" (click)="removeLine(line.id)">Remove</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+
+    @if (ts.status === 'Draft') {
+      <p>
+        <button type="button" class="primary" [disabled]="ts.lines.length === 0" (click)="submit()">
+          Submit for approval
+        </button>
+      </p>
+    }
+  } @else {
+    <p>No timesheet for this week yet.</p>
+    <button type="button" class="primary" (click)="create()">Create timesheet</button>
+  }
+} @else {
+  <p>Choose a worker to see their timesheet.</p>
+}
